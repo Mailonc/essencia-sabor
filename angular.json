@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "projects": {
+    "portal": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "frontend",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "target/frontend",
+            "index": "frontend/index.html",
+            "browser": "frontend/main.ts",
+            "tsConfig": "tsconfig.json",
+            "styles": ["frontend/styles.css"],
+            "assets": [{"glob":"**/*","input":"public"}]
+          }
+        }
+      }
+    }
+  }
+}

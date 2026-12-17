@@ -1,0 +1,58 @@
+<button class="launcher" aria-label="Abrir NutriBot" (click)="abrir()"><lucide-icon [img]="icone.MessageCircle"/></button>
+<dialog #painel aria-labelledby="nome">
+  <div class="topo">
+    <h3 id="nome"><lucide-icon [img]="icone.ChefHat"/> {{cadastro() ? 'Cadastrar receita' : 'NutriBot'}}</h3>
+    <button class="simples" aria-label="Fechar" (click)="painel.close()"><lucide-icon [img]="icone.X"/></button>
+  </div>
+  @if (cadastro()) {
+    <form #form class="cadastro" (submit)="$event.preventDefault(); salvar(form)">
+      <label>Título<input name="titulo" required pattern=".*\S.*" maxlength="255"></label>
+      <label>Categoria<select name="categoria" required>
+        <option value="">Selecione</option>
+        @for (c of categorias; track c) { <option>{{c}}</option> }
+      </select></label>
+      <label>Descrição (opcional)<textarea name="descricao" maxlength="2000"></textarea></label>
+      <label>Ingredientes<textarea name="ingredientes" maxlength="20000" required></textarea></label>
+      <label>Modo de preparo<textarea name="modoPreparo" maxlength="20000" required></textarea></label>
+      <div class="row">
+        <label>Tempo (min)<input type="number" min="1" name="tempoPreparo" required></label>
+        <label>Rendimento<input type="number" min="1" name="rendimento" required></label>
+      </div>
+      <label>Foto local (opcional)<select name="imagemUrl">
+        <option value="">Sem foto</option><option value="bolos.jpg">Bolo de chocolate</option>
+        <option value="saladas.jpg">Salada</option><option value="massas.jpg">Massa</option>
+        <option value="mesa.jpg">Prato com salada</option>
+      </select></label>
+      @if (erro()) { <p role="alert"><lucide-icon [img]="icone.AlertCircle"/> Não foi possível salvar. Confira os campos e tente novamente.</p> }
+      <button [disabled]="ocupado()">{{ocupado() ? 'Salvando…' : 'Salvar receita'}}</button>
+    </form>
+  } @else {
+    <div class="conversa" role="log">
+      @for (m of mensagens(); track m) {
+        @if (m.salva; as r) {
+          <div class="acao">
+            <span class="badge"><lucide-icon [img]="icone.CheckCircle2" [size]="16"/>{{m.texto}}</span>
+            <p><lucide-icon [img]="icone.Tag" [size]="16"/> Categoria: {{r.categoria}}</p>
+            <p><lucide-icon [img]="icone.BookOpen" [size]="16"/> Receita: {{r.titulo}}</p>
+            <p><lucide-icon [img]="icone.Clock" [size]="16"/> Preparo: {{r.tempoPreparo}} minutos</p>
+            <a class="botao" [routerLink]="['/receitas',r.id]" (click)="painel.close()"><lucide-icon [img]="icone.BookOpen" [size]="16"/>Ver receita</a>
+          </div>
+        } @else {
+          <div class="balao" [class.usuario]="m.usuario">
+            @if (!m.usuario) { <lucide-icon [img]="icone.ChefHat" [size]="18"/> }
+            {{m.texto}}
+            @for (item of m.itens; track item.id) {
+              <a class="link" [routerLink]="['/receitas',item.id]" (click)="painel.close()">{{item.titulo}}</a>
+            }
+          </div>
+        }
+      }
+      @if (ocupado()) { <p>Buscando…</p> }
+    </div>
+    <button class="simples" [disabled]="ocupado()" (click)="abrir(true)"><lucide-icon [img]="icone.Plus" [size]="16"/>Cadastrar receita</button>
+    <form class="envio" (submit)="$event.preventDefault(); buscar(termo)">
+      <input #termo placeholder="Buscar receita…" aria-label="Buscar receita" required>
+      <button aria-label="Enviar" [disabled]="ocupado()"><lucide-icon [img]="icone.Send" [size]="18"/></button>
+    </form>
+  }
+</dialog>
